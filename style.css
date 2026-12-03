@@ -471,6 +471,23 @@ button {
   font-size: 1.05rem;
 }
 
+/* "Abrindo o WhatsApp em 3s... Cancelar" */
+.contador-whatsapp {
+  margin-top: 10px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.contador-cancelar {
+  background: none;
+  border: none;
+  padding: 0 0 0 6px;
+  color: var(--texto);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ===== Calendário do mês (sempre aberto) ===== */
 .calendario {
   margin-top: 16px;

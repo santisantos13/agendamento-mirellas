@@ -499,7 +499,39 @@ function mostrarConfirmacao(nome) {
   mostrarTela('tela-sucesso');
   // Sem aviso automático por enquanto: o lava-jato fica sabendo quando o
   // cliente toca em "Avisar no WhatsApp" (ou olhando o painel).
+  iniciarContador(link);
 }
+
+// ===== Redirecionamento automático para o WhatsApp =====
+// Se o cliente não tocar no botão, abrimos o WhatsApp sozinhos depois de alguns segundos.
+const SEGUNDOS_PARA_ABRIR = 3;
+let contador = null; // guarda o setInterval para podermos parar
+
+function iniciarContador(link) {
+  let restante = SEGUNDOS_PARA_ABRIR;
+  const texto = document.querySelector('#contador-segundos');
+  texto.textContent = restante;
+  document.querySelector('#contador-whatsapp').classList.remove('escondido');
+
+  contador = setInterval(() => {
+    restante--;
+    texto.textContent = restante;
+    if (restante <= 0) {
+      pararContador();
+      // Mesma aba: o navegador bloquearia uma aba nova aberta sem toque do cliente.
+      window.location.href = link;
+    }
+  }, 1000);
+}
+
+function pararContador() {
+  clearInterval(contador);
+  document.querySelector('#contador-whatsapp').classList.add('escondido');
+}
+
+// Tocou no botão ou em "Cancelar": não precisa mais do redirecionamento
+document.querySelector('#botao-whatsapp').addEventListener('click', pararContador);
+document.querySelector('#contador-cancelar').addEventListener('click', pararContador);
 
 // Começa aqui
 carregar();
