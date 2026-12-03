@@ -85,6 +85,11 @@
                 <path
                   d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
               </svg><span class="tema-texto">Modo escuro</span></button>
+            <!-- Notificação do navegador quando chega agendamento novo -->
+            <button class="perfil-item" id="botao-avisos"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg><span id="avisos-texto">Ativar notificações</span></button>
             <p class="perfil-menu-titulo">Cor do site</p>
             <!-- data-cor = nome da cor salvo no banco; --amostra = cor da bolinha -->
             <div class="cores">
@@ -154,7 +159,10 @@
             <strong class="kpi-valor" id="kpi-semana">–</strong>
           </div>
           <div class="kpi">
-            <span class="kpi-rotulo">Previsão do dia</span>
+            <!-- Olhinho: esconde o valor (ex.: cliente olhando a tela) -->
+            <span class="kpi-rotulo kpi-rotulo-olho">Previsão do dia
+              <button type="button" class="botao-olho-valor" id="botao-olho-valor" aria-label="Esconder valor" title="Esconder valor"><svg class="icone icone-olho" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icone icone-olho-fechado" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 4.24A9 9 0 0 1 12 4c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20"/></svg></button>
+            </span>
             <strong class="kpi-valor" id="kpi-valor">–</strong>
             <span class="kpi-detalhe">serviços com preço</span>
           </div>
@@ -243,6 +251,8 @@
       </section>
     </div>
   </section>
+  <!-- Aviso flutuante de agendamento novo (o JS preenche e mostra) -->
+  <button type="button" class="toast escondido" id="toast" role="status"></button>
 </body>
 
 </html>

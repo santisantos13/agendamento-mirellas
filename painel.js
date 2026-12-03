@@ -9,7 +9,7 @@ const ICONE_CHAT = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><p
 const ICONE_CALENDARIO = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
 const ICONE_LIXEIRA = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg>';
 
-// Lava-jato do dono que está logado
+// Lava-jato de quem está logado
 let estabelecimento = null;
 
 // Mostra uma tela e esconde as outras (igual ao app.js)
@@ -30,21 +30,24 @@ async function iniciar() {
   }
 }
 
-// Busca o lava-jato cujo dono é o usuário logado e mostra o painel
+// Busca o lava-jato do qual o usuário logado é MEMBRO (tabela membros) e mostra o painel.
+// Vários e-mails podem ter acesso ao mesmo lava-jato (ex.: a dona e o suporte).
 async function abrirPainel(usuario) {
-  const { data, error } = await db
-    .from('estabelecimentos')
-    .select('id, nome, slug, cor')
-    .eq('dono_id', usuario.id)
+  const { data: membro, error } = await db
+    .from('membros')
+    .select('estabelecimentos(id, nome, slug, cor)') // "junta" os dados do lava-jato
+    .eq('usuario_id', usuario.id)
+    .limit(1)
     .single();
+  const data = membro?.estabelecimentos; // ?. = se membro for null, não dá erro
 
   if (error) {
     console.error(error);
     await db.auth.signOut();
-    // PGRST116 = "nenhuma linha encontrada": o usuário não é dono de nenhum lava-jato.
+    // PGRST116 = "nenhuma linha encontrada": o usuário não tem acesso a nenhum lava-jato.
     // Qualquer outro erro é problema na consulta (ex.: coluna que não existe no banco).
     mostrarErro(error.code === 'PGRST116'
-      ? 'Este usuário não é dono de nenhum lava-jato.'
+      ? 'Este e-mail não tem acesso a nenhum lava-jato.'
       : `Erro ao carregar o lava-jato: ${error.message}`);
     mostrarTela('tela-login');
     return;
@@ -63,6 +66,7 @@ async function abrirPainel(usuario) {
   carregarServicos();
   carregarSemana();
   carregarFolgas();
+  ouvirAgendamentosNovos(); // aviso ao vivo (fim do arquivo)
 }
 
 function mostrarErro(texto) {
@@ -149,6 +153,7 @@ document.addEventListener('click', (evento) => {
 
 document.querySelector('#botao-sair').addEventListener('click', async () => {
   document.querySelector('#perfil').open = false;
+  pararDeOuvir(); // saiu da conta: para de receber avisos
   await db.auth.signOut();
   document.querySelector('#login-senha').value = '';
   mostrarTela('tela-login');
@@ -244,8 +249,8 @@ async function atualizarResumo(agendamentos) {
 
   // 3) Previsão em R$: soma os preços (reduce = "acumula" um valor percorrendo a lista)
   const total = confirmados.reduce((soma, ag) => soma + Number(precoDoAgendamento(ag) || 0), 0);
-  document.querySelector('#kpi-valor').textContent =
-    total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  valorDoDia = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  mostrarValorDoDia(); // respeita o olhinho (pode estar escondido)
 
   // 4) Na semana (domingo a sábado da semana do dia escolhido)
   const domingo = new Date(diaAgenda.getFullYear(), diaAgenda.getMonth(), diaAgenda.getDate() - diaAgenda.getDay());
@@ -413,7 +418,7 @@ async function carregarServicos() {
   const lista = document.querySelector('#lista-editar-servicos');
   lista.innerHTML = '<p class="aviso">Carregando serviços...</p>';
 
-  // O dono vê também os inativos (a regra de RLS do dono permite)
+  // Quem tem acesso ao painel vê também os inativos (a regra de RLS de membro permite)
   const { data: servicos, error } = await db
     .from('servicos')
     .select('id, nome, duracao_minutos, preco, preco_medio, preco_grande, veiculo, ordem, ativo')
@@ -899,3 +904,153 @@ async function removerFolga(data) {
 }
 
 iniciar();
+
+// ===== OLHINHO DA PREVISÃO DO DIA =====
+// Esconde o valor em R$ (ex.: cliente olhando a tela do celular).
+// A escolha fica salva neste aparelho (localStorage), igual ao modo escuro.
+let valorDoDia = '–';
+let valorOculto = localStorage.getItem('ocultarValor') === 'sim';
+
+function mostrarValorDoDia() {
+  document.querySelector('#kpi-valor').textContent = valorOculto ? 'R$ ••••' : valorDoDia;
+
+  const botao = document.querySelector('#botao-olho-valor');
+  botao.classList.toggle('oculto', valorOculto); // o CSS troca o olho aberto pelo riscado
+  botao.setAttribute('aria-label', valorOculto ? 'Mostrar valor' : 'Esconder valor');
+  botao.title = botao.getAttribute('aria-label');
+}
+
+document.querySelector('#botao-olho-valor').addEventListener('click', () => {
+  valorOculto = !valorOculto; // ! = inverte: true vira false e vice-versa
+  localStorage.setItem('ocultarValor', valorOculto ? 'sim' : 'nao');
+  mostrarValorDoDia();
+});
+
+mostrarValorDoDia();
+
+
+// ===== AVISO AO VIVO DE AGENDAMENTO NOVO =====
+// Supabase Realtime: o banco "avisa" o painel aberto quando entra um agendamento.
+// Analogia: em vez de o painel perguntar "chegou algo?" toda hora,
+// o banco liga para ele quando chega. As regras de RLS valem aqui também.
+let canalAvisos = null;
+
+function ouvirAgendamentosNovos() {
+  if (canalAvisos) return; // já está ouvindo: não abre um segundo "telefone"
+
+  canalAvisos = db
+    .channel('agendamentos-novos')
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT', // só agendamentos NOVOS
+        schema: 'public',
+        table: 'agendamentos',
+        filter: `estabelecimento_id=eq.${estabelecimento.id}`
+      },
+      (mudanca) => avisarNovoAgendamento(mudanca.new) // mudanca.new = a linha que entrou
+    )
+    .subscribe();
+}
+
+function pararDeOuvir() {
+  if (canalAvisos) db.removeChannel(canalAvisos);
+  canalAvisos = null;
+}
+
+function avisarNovoAgendamento(ag) {
+  const dia = new Date(ag.inicio).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  const texto = `${ag.nome_cliente} · ${dia} às ${formatarHora(ag.inicio)}`;
+
+  tocarSom();
+  mostrarToast(`🚗 Novo agendamento: ${texto}`, new Date(ag.inicio));
+
+  // Notificação do sistema: aparece mesmo com outra aba ou app na frente
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('Novo agendamento!', { body: texto, icon: 'img/logo.webp' });
+  }
+
+  carregarAgenda();  // atualiza a lista e os números sem recarregar a página
+  carregarSemana();
+}
+
+// Aviso flutuante. Clicou: abre a agenda no dia do agendamento.
+let toastTimer = null;
+let toastDia = null;
+
+function mostrarToast(texto, dia) {
+  const toast = document.querySelector('#toast');
+  toast.textContent = texto; // textContent: o nome do cliente nunca vira código
+  toast.classList.remove('escondido');
+  toastDia = dia;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add('escondido'), 10000); // some em 10 s
+}
+
+document.querySelector('#toast').addEventListener('click', () => {
+  document.querySelector('#toast').classList.add('escondido');
+  if (toastDia) {
+    diaAgenda = toastDia;
+    carregarAgenda();
+  }
+});
+
+// Som de "plim-plim" feito pelo próprio navegador (sem arquivo de áudio).
+// O navegador só deixa tocar som depois que a pessoa clicou na página uma vez.
+let audio = null;
+document.addEventListener('click', () => {
+  if (!audio) audio = new AudioContext();
+});
+
+function tocarSom() {
+  if (!audio) return;
+  audio.resume();
+  [880, 1175].forEach((frequencia, i) => {
+    const nota = audio.createOscillator();
+    const volume = audio.createGain();
+    nota.frequency.value = frequencia;
+    volume.gain.value = 0.15;
+    nota.connect(volume).connect(audio.destination);
+    const inicio = audio.currentTime + i * 0.18;
+    nota.start(inicio);
+    nota.stop(inicio + 0.15);
+  });
+}
+
+// Celular bloqueado ou aba em segundo plano podem perder avisos.
+// Quando a pessoa volta para o painel, recarrega a agenda para não ficar nada para trás.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && estabelecimento) {
+    carregarAgenda();
+  }
+});
+
+// Botão "Ativar notificações" no menu do perfil
+function atualizarBotaoAvisos() {
+  const texto = document.querySelector('#avisos-texto');
+  if (!('Notification' in window)) {
+    texto.textContent = 'Notificações indisponíveis';
+    return;
+  }
+  const textos = {
+    granted: 'Notificações ativadas ✓',
+    denied: 'Notificações bloqueadas',
+    default: 'Ativar notificações'
+  };
+  texto.textContent = textos[Notification.permission];
+}
+
+document.querySelector('#botao-avisos').addEventListener('click', async () => {
+  if (!('Notification' in window)) {
+    alert('Este navegador não mostra notificações. O aviso com som continua funcionando com o painel aberto.');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    alert('As notificações foram bloqueadas. Libere no cadeado ao lado do endereço do site.');
+    return;
+  }
+  await Notification.requestPermission(); // abre a pergunta "Permitir notificações?"
+  atualizarBotaoAvisos();
+});
+
+atualizarBotaoAvisos();
