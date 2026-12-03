@@ -51,7 +51,8 @@ function formatarDuracao(minutos) {
 // Preço em Real ou "a consultar"
 function formatarPreco(preco) {
   if (preco === null) return 'a consultar';
-  return Number(preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  // No lava-jato o preço muda com o porte do carro, então o site mostra o valor mínimo
+  return 'a partir de ' + Number(preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
 // Dia + hora no fuso de Brasília

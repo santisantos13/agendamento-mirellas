@@ -7,7 +7,6 @@
 --   1) Authentication > Users > Add user > Create new user
 --      (e-mail + senha do painel, marque "Auto Confirm User")
 --   2) Troque SEU-EMAIL-AQUI (lá embaixo, parte 8) pelo e-mail criado
---   3) Troque o WhatsApp 5531900000000 pelo número do lava-jato
 -- =====================================================================
 
 
@@ -275,25 +274,31 @@ insert into public.estabelecimentos (nome, slug, whatsapp, intervalo_minutos, co
 values (
   'Mirella''s Detail''s',
   'mirellas',
-  '5531900000000',
+  '5531997171179',
   30,
   'azul',
   (select id from auth.users where email = 'SEU-EMAIL-AQUI')
 );
 
 
--- ===== 8. SERVIÇOS DE DEMONSTRAÇÃO (preço vazio = "a consultar") =====
--- Edite nomes, durações e preços depois, direto no painel.
-insert into public.servicos (estabelecimento_id, nome, duracao_minutos, ordem)
-select e.id, v.nome, v.duracao, v.ordem
+-- ===== 8. SERVIÇOS (tabela de preços da Mirella's) =====
+-- Preço = valor do carro de PEQUENO porte (o site mostra "a partir de").
+-- Durações são estimativas: ajuste no painel.
+insert into public.servicos (estabelecimento_id, nome, duracao_minutos, preco, ordem)
+select e.id, v.nome, v.duracao, v.preco, v.ordem
 from public.estabelecimentos e
 cross join (values
-  ('Ducha',                       20, 1),
-  ('Lavagem simples',             40, 2),
-  ('Lavagem premium',            120, 3),
-  ('Lavagem de moto',             40, 4),
-  ('Lavagem de chassi e motor',   60, 5)
-) as v(nome, duracao, ordem)
+  ('Ducha',                        30,  25, 1),
+  ('Lavagem simples',              60,  60, 2),
+  ('Lavagem completa',             90,  80, 3),
+  ('Lavagem premium',             120, 100, 4),
+  ('Aplicação de cera em pasta',   60,  40, 5),
+  ('Lavagem de moto',              60,  50, 6),
+  ('Lavagem de teto',              60, 100, 7),
+  ('Lavagem de motor',             60, 120, 8),
+  ('Lavagem de chassi',            90, 120, 9),
+  ('Lavagem de estofados',        180, 220, 10)
+) as v(nome, duracao, preco, ordem)
 where e.slug = 'mirellas';
 
 
