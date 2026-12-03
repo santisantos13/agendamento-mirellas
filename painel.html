@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel | Mirella's Detail's</title>
+  <!-- Reaproveita o mesmo CSS do site do cliente -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Tema: sem defer, para aplicar antes da página aparecer -->
+  <script src="tema.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="painel.js" defer></script>
+</head>
+
+<body>
+  <!-- ===== TELA 1: LOGIN ===== -->
+  <section class="tela tela-escura" id="tela-login">
+    <div class="inicio-conteudo">
+      <img class="logo" src="img/logo.webp" alt="Logo Mirella's Detail's">
+      <h1>Painel do lava-jato</h1>
+      <p class="slogan">Área restrita</p>
+    </div>
+
+    <form class="inicio-rodape" id="form-login">
+      <label class="campo">
+        <span class="campo-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 7-10 6L2 7" />
+          </svg></span>
+        <span class="campo-texto">
+          <span class="campo-rotulo">E-mail</span>
+          <input type="email" id="login-email" autocomplete="username" required>
+        </span>
+      </label>
+
+      <label class="campo">
+        <span class="campo-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg></span>
+        <span class="campo-texto">
+          <span class="campo-rotulo">Senha</span>
+          <input type="password" id="login-senha" autocomplete="current-password" required>
+        </span>
+        <!-- Mostrar/esconder a senha -->
+        <button type="button" class="botao-icone botao-ver-senha" id="botao-ver-senha" aria-label="Mostrar senha" title="Mostrar senha"><svg class="icone icone-olho" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icone icone-olho-fechado" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 4.24A9 9 0 0 1 12 4c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20"/></svg></button>
+      </label>
+
+      <p class="erro escondido" id="login-erro"></p>
+      <button type="submit" class="botao-principal" id="botao-entrar">Entrar</button>
+    </form>
+  </section>
+
+  <!-- ===== TELA 2: PAINEL (por enquanto só a "casca") ===== -->
+  <section class="tela" id="tela-painel">
+    <!-- Lateral: no celular fica em cima; no PC vira uma barra escura à esquerda -->
+    <aside class="painel-lateral">
+      <div class="tela-topo painel-topo">
+        <img class="painel-logo" src="img/logo.webp" alt="">
+        <div>
+          <p class="tela-subtitulo">Olá! Você está no painel de</p>
+          <h2 id="painel-nome">...</h2>
+        </div>
+        <!-- Perfil: <details> abre e fecha o menu sozinho ao clicar no <summary> -->
+        <details class="perfil" id="perfil">
+          <summary class="perfil-botao" aria-label="Abrir menu da conta">
+            <span class="avatar" id="perfil-avatar">B</span>
+            <span class="perfil-texto">
+              <strong>Minha conta</strong>
+              <small class="perfil-email"></small>
+            </span>
+          </summary>
+
+          <div class="perfil-menu">
+            <p class="perfil-menu-titulo">Conectado como</p>
+            <p class="perfil-email perfil-menu-email"></p>
+            <button class="perfil-item botao-tema" id="botao-tema" aria-label="Alternar modo claro/escuro"><svg
+                class="icone icone-lua" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />
+              </svg><svg class="icone icone-sol" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg><span class="tema-texto">Modo escuro</span></button>
+            <p class="perfil-menu-titulo">Cor do site</p>
+            <!-- data-cor = nome da cor salvo no banco; --amostra = cor da bolinha -->
+            <div class="cores">
+              <button class="cor-opcao" data-cor="vermelho" style="--amostra: #c94a4a" title="Vermelho"
+                aria-label="Vermelho"></button>
+              <button class="cor-opcao" data-cor="azul" style="--amostra: #3b82c4" title="Azul"
+                aria-label="Azul"></button>
+              <button class="cor-opcao" data-cor="branco" style="--amostra: #ffffff" title="Branco"
+                aria-label="Branco"></button>
+              <button class="cor-opcao" data-cor="amarelo" style="--amostra: #d9a514" title="Amarelo"
+                aria-label="Amarelo"></button>
+            </div>
+            <hr>
+            <button class="perfil-item perfil-sair" id="botao-sair"><svg class="icone" viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+              </svg> Sair da conta</button>
+          </div>
+        </details>
+      </div>
+
+      <!-- Abas: cada botão mostra uma seção (data-aba = id da seção) -->
+      <nav class="abas">
+        <button class="aba ativa" data-aba="secao-agenda"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg> Agenda</button>
+        <button class="aba" data-aba="secao-servicos"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12" />
+          </svg> Serviços</button>
+        <button class="aba" data-aba="secao-horarios"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v6l4 2" />
+          </svg> Horários</button>
+      </nav>
+    </aside>
+
+    <div class="tela-corpo">
+      <!-- ===== SEÇÃO: AGENDA ===== -->
+      <section class="secao" id="secao-agenda">
+        <!-- Navegação de dias: ‹ quarta-feira, 2 de dezembro › -->
+        <div class="agenda-dia">
+          <button class="calendario-seta" id="dia-anterior" aria-label="Dia anterior">‹</button>
+          <div>
+            <h3 id="agenda-titulo">...</h3>
+            <button class="agenda-hoje" id="botao-hoje">Voltar para hoje</button>
+          </div>
+          <button class="calendario-seta" id="dia-seguinte" aria-label="Próximo dia">›</button>
+        </div>
+
+        <!-- Resumo do dia: 4 números importantes -->
+        <div class="kpis">
+          <div class="kpi">
+            <span class="kpi-rotulo">Agendamentos no dia</span>
+            <strong class="kpi-valor" id="kpi-dia">–</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-rotulo">Próximo cliente</span>
+            <strong class="kpi-valor" id="kpi-proximo">–</strong>
+            <span class="kpi-detalhe" id="kpi-proximo-nome"></span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-rotulo">Na semana</span>
+            <strong class="kpi-valor" id="kpi-semana">–</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-rotulo">Previsão do dia</span>
+            <strong class="kpi-valor" id="kpi-valor">–</strong>
+            <span class="kpi-detalhe">serviços com preço</span>
+          </div>
+        </div>
+
+        <div class="agenda-grade">
+          <!-- O JS coloca aqui um cartão para cada agendamento -->
+          <div class="lista-agenda" id="lista-agenda"></div>
+
+          <!-- Calendário do mês: os dias com ponto têm agendamento -->
+          <div class="calendario agenda-calendario">
+            <div class="calendario-topo">
+              <button class="calendario-seta" id="agenda-mes-anterior" aria-label="Mês anterior">‹</button>
+              <h3 id="agenda-mes-titulo"></h3>
+              <button class="calendario-seta" id="agenda-mes-seguinte" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="calendario-semana">
+              <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+            </div>
+            <div class="calendario-grade" id="agenda-calendario-grade"></div>
+            <p class="calendario-legenda"><span class="ponto"></span> dia com agendamento</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SEÇÃO: SERVIÇOS ===== -->
+      <section class="secao escondido" id="secao-servicos">
+        <div class="bloco-topo">
+          <div>
+            <h3 class="secao-titulo">Serviços</h3>
+            <p class="tela-subtitulo">Toque em um serviço para editar. Use as setas para mudar a ordem em que aparecem
+              no site.</p>
+          </div>
+          <button class="botao-principal botao-pequeno" id="botao-novo-servico">+ Novo</button>
+        </div>
+        <!-- O JS coloca aqui um cartão para cada serviço -->
+        <div class="lista-editar" id="lista-editar-servicos"></div>
+      </section>
+
+      <!-- ===== SEÇÃO: HORÁRIOS E FOLGAS ===== -->
+      <section class="secao escondido" id="secao-horarios">
+        <div class="horarios-grade">
+          <!-- Bloco 1: semana -->
+          <div class="bloco">
+            <div class="bloco-topo">
+              <div>
+                <h3 class="secao-titulo">Dias de trabalho</h3>
+                <p class="tela-subtitulo">Ligue os dias em que você atende.</p>
+              </div>
+              <span class="selo" id="resumo-semana">...</span>
+            </div>
+
+            <form id="form-semana">
+              <!-- O JS coloca aqui uma linha para cada dia da semana -->
+              <div class="lista-semana" id="lista-semana"></div>
+              <div class="form-rodape">
+                <button type="submit" class="botao-principal">Salvar horários</button>
+                <span class="form-status" id="semana-status"></span>
+              </div>
+            </form>
+          </div>
+
+          <!-- Bloco 2: folgas -->
+          <div class="bloco">
+            <div class="bloco-topo">
+              <div>
+                <h3 class="secao-titulo">Folgas</h3>
+                <p class="tela-subtitulo">Feriados, viagens, dias de descanso.</p>
+              </div>
+            </div>
+
+            <form class="form-folga" id="form-folga">
+              <label class="mini-campo">Data
+                <input name="data" type="date" required>
+              </label>
+              <label class="mini-campo">Motivo (opcional)
+                <input name="motivo" maxlength="60" placeholder="Ex.: feriado">
+              </label>
+              <button type="submit" class="botao-principal">+ Adicionar folga</button>
+              <span class="form-status" id="folga-status"></span>
+            </form>
+
+            <div class="lista-folgas" id="lista-folgas"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</body>
+
+</html>

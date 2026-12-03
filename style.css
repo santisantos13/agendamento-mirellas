@@ -1,0 +1,2217 @@
+/* ===== Variáveis: mude aqui e muda no site todo ===== */
+:root {
+  --fundo: #f4f4f5;
+  /* cinza bem claro */
+  --cartao: #ffffff;
+  --borda: #e4e4e7;
+  --texto: #18181b;
+  --texto-suave: #71717a;
+  --dourado: #c94a4a;
+  --dourado-claro: #f7efdc;
+  --sobre-dourado: #fff; /* cor do texto em cima da cor de destaque */
+  --escuro: #141414;
+  --erro: #dc2626;
+  --whatsapp: #25d366;
+  --sucesso: #22c55e;
+  --raio: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.4;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ===== Telas: só a .ativa aparece ===== */
+.tela {
+  display: none;
+  flex-direction: column;
+  max-width: 480px;
+  /* largura de celular, centralizado no PC */
+  min-height: 100dvh;
+  /* altura da tela inteira do celular */
+  margin: 0 auto;
+  background: var(--fundo);
+}
+
+.tela.ativa {
+  display: flex;
+}
+
+/* Topo de cada tela: "Voltar" + título */
+.tela-topo {
+  padding: 20px 20px 12px;
+}
+
+.tela-topo h2 {
+  font-size: 1.5rem;
+  margin-top: 12px;
+}
+
+.tela-subtitulo {
+  color: var(--texto-suave);
+  margin-top: 4px;
+}
+
+.botao-voltar {
+  background: none;
+  border: none;
+  color: var(--texto);
+  font-size: 1rem;
+  padding: 4px 0;
+}
+
+/* Meio da tela: ocupa o espaço que sobrar */
+.tela-corpo {
+  flex: 1;
+  padding: 8px 20px 20px;
+}
+
+/* Rodapé grudado embaixo, com o botão "Próximo" */
+.tela-rodape {
+  position: sticky;
+  bottom: 0;
+  padding: 16px 20px 24px;
+  background: linear-gradient(to top, var(--fundo) 70%, transparent);
+}
+
+/* ===== Botões ===== */
+.botao-principal {
+  width: 100%;
+  padding: 16px;
+  background: var(--dourado);
+  color: var(--sobre-dourado);
+  border: none;
+  border-radius: var(--raio);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.botao-principal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.botao-secundario {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+/* ===== TELA INÍCIO (escura) ===== */
+.tela-escura {
+  background: radial-gradient(circle at 50% 30%, #2a2420 0%, var(--escuro) 70%);
+  color: #fff;
+  justify-content: space-between;
+}
+
+.inicio-conteudo {
+  text-align: center;
+  padding: 72px 24px 0;
+}
+
+/* Logo: PNG/WebP com fundo transparente, então só ajustamos o tamanho
+   e damos um brilho dourado que segue o contorno (drop-shadow) */
+.logo {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 20px;
+  object-fit: contain;
+  /* mostra a imagem inteira, sem cortar */
+  filter: drop-shadow(0 0 24px rgba(201, 161, 74, 0.35));
+}
+
+.inicio-conteudo h1 {
+  font-size: 2.2rem;
+  line-height: 1.15;
+}
+
+.slogan {
+  color: var(--dourado);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  margin-top: 10px;
+}
+
+.inicio-rodape {
+  text-align: center;
+  padding: 24px 24px 32px;
+}
+
+.inicio-rodape h2 {
+  font-size: 1.3rem;
+}
+
+.inicio-rodape p {
+  color: #d4d4d8;
+  margin: 8px 0 20px;
+}
+
+.selos {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 16px;
+  font-size: 0.85rem;
+  color: #d4d4d8;
+}
+
+/* ===== Serviços =====
+   Estrutura que o JS cria:
+   <button class="servico">
+     <span class="servico-icone">🚗</span>
+     <span class="servico-texto">
+       <span class="servico-nome">Lavagem completa</span>
+       <span class="servico-detalhe">1 hora</span>
+       <span class="servico-preco">R$ 40,00</span>
+     </span>
+   </button> */
+.lista-servicos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.servico {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  background: var(--cartao);
+  border: 2px solid transparent;
+  border-radius: var(--raio);
+  text-align: left;
+  color: var(--texto);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.servico-icone {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--escuro);
+  color: var(--dourado);
+  border-radius: 10px;
+  font-size: 1.5rem;
+}
+
+.servico-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.servico-nome {
+  font-weight: 600;
+}
+
+.servico-detalhe {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.servico-preco {
+  font-size: 0.95rem;
+}
+
+/* ===== Dias (faixa que rola para o lado) =====
+   <button class="dia">
+     <span class="dia-semana">Sex</span>
+     <span class="dia-numero">04</span>
+     <span class="dia-mes">dez</span>
+   </button> */
+.lista-dias {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  /* rola para o lado */
+  padding: 4px 2px 12px;
+  scroll-snap-type: x mandatory;
+  /* "encaixa" em cada dia ao rolar */
+}
+
+.dia {
+  flex: 0 0 64px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 0;
+  background: var(--cartao);
+  border: 2px solid transparent;
+  border-radius: var(--raio);
+  color: var(--texto);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.dia-semana,
+.dia-mes {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  text-transform: capitalize;
+}
+
+.dia-numero {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* Dia fechado (folga ou sem expediente) */
+.dia:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.dia-escolhido {
+  text-align: center;
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--cartao);
+  border-radius: var(--raio);
+  color: var(--texto-suave);
+}
+
+/* ===== Horários (grade de 3 colunas) =====
+   <button class="horario">11:00</button> */
+.lista-horarios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+/* O aviso "Carregando..." ocupa a linha inteira da grade */
+.lista-horarios .aviso {
+  grid-column: 1 / -1;
+}
+
+.horario {
+  width: 100%;
+  padding: 14px;
+  background: var(--cartao);
+  border: 2px solid var(--borda);
+  border-radius: 10px;
+  font-size: 1.05rem;
+  color: var(--texto);
+}
+
+/* ===== Item escolhido (o JS adiciona .selecionado) ===== */
+.servico.selecionado,
+.dia.selecionado {
+  border-color: var(--dourado);
+  background: color-mix(in srgb, var(--dourado) 12%, var(--cartao));
+}
+
+.horario.selecionado {
+  background: var(--dourado);
+  border-color: var(--dourado);
+  color: var(--sobre-dourado);
+  font-weight: 600;
+}
+
+/* ===== Formulário ===== */
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.campo:focus-within {
+  border-color: var(--dourado);
+}
+
+.campo-icone {
+  font-size: 1.3rem;
+}
+
+.campo-texto {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.campo-rotulo {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.campo input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 1.05rem;
+  /* 16px ou mais evita o zoom automático do iPhone */
+  color: var(--texto);
+  padding: 2px 0;
+}
+
+/* ===== Resumo ===== */
+.resumo {
+  background: var(--cartao);
+  border-radius: var(--raio);
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.resumo h3 {
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.resumo-linha {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 10px;
+}
+
+.resumo-linha div {
+  display: flex;
+  flex-direction: column;
+}
+
+.resumo-linha span {
+  color: var(--texto-suave);
+}
+
+.resumo-icone {
+  font-size: 1.3rem;
+}
+
+.privacidade {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  margin: 14px 0;
+}
+
+.erro {
+  color: var(--erro);
+  margin-bottom: 12px;
+}
+
+.aviso {
+  color: var(--texto-suave);
+  text-align: center;
+  margin-top: 20px;
+}
+
+/* ===== Tela de sucesso ===== */
+.sucesso {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+}
+
+.icone-ok {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: var(--sucesso);
+  color: #fff;
+  font-size: 2.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sucesso h2 {
+  font-size: 1.5rem;
+}
+
+#resumo-final {
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+
+.sucesso-dica {
+  color: var(--texto-suave);
+  margin-bottom: 24px;
+}
+
+.botao-whatsapp {
+  display: block;
+  padding: 16px;
+  background: var(--whatsapp);
+  color: #fff;
+  text-decoration: none;
+  border-radius: var(--raio);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+/* ===== Calendário do mês (sempre aberto) ===== */
+.calendario {
+  margin-top: 16px;
+  background: var(--cartao);
+  border-radius: var(--raio);
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.calendario-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.calendario-topo h3 {
+  font-size: 1.15rem;
+}
+
+/* Só a primeira letra maiúscula: "Dezembro de 2026" */
+.calendario-topo h3::first-letter {
+  text-transform: uppercase;
+}
+
+.calendario-seta {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--fundo);
+  font-size: 1.4rem;
+  color: var(--texto);
+}
+
+.calendario-seta:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 7 colunas: uma para cada dia da semana */
+.calendario-semana,
+.calendario-grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.calendario-semana span {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  padding-bottom: 6px;
+}
+
+.cal-dia {
+  aspect-ratio: 1;
+  /* quadradinho */
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 1.05rem;
+  /* número grande, fácil de tocar */
+  color: var(--texto);
+}
+
+.cal-dia:not(:disabled):hover {
+  background: color-mix(in srgb, var(--dourado) 12%, var(--cartao));
+}
+
+.cal-dia:disabled {
+  color: var(--texto-suave);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* :hover junto para o dia escolhido continuar destacado com o mouse em cima */
+.cal-dia.selecionado,
+.cal-dia.selecionado:not(:disabled):hover {
+  background: var(--dourado);
+  color: var(--sobre-dourado);
+  font-weight: 700;
+}
+
+/* ===== Utilitário ===== */
+.escondido {
+  display: none;
+}
+
+/* ===== Efeito ao passar o mouse (só em aparelhos com mouse) ===== */
+@media (hover: hover) {
+
+  .servico:hover,
+  .dia:not(:disabled):hover,
+  .horario:hover {
+    border-color: var(--dourado);
+  }
+
+  .botao-principal:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
+}
+
+/* ===== PC e tablet (tela com 768px ou mais) =====
+   No celular nada disso vale. No PC cada tela vira um "cartão"
+   centralizado, como um app aberto no meio do monitor. */
+@media (min-width: 768px) {
+  body {
+    background: #e4e4e7;
+    /* fundo da página, um pouco mais escuro que o cartão */
+    padding: 32px 16px;
+  }
+
+  /* Na tela inicial o fundo da página fica escuro também.
+     :has() = "o body que TEM uma .tela-escura ativa dentro" */
+  body:has(.tela-escura.ativa) {
+    background: radial-gradient(circle at 50% 20%, #2a2420 0%, #0a0a0a 75%);
+  }
+
+  .tela {
+    max-width: 560px;
+    min-height: min(780px, calc(100dvh - 64px));
+    /* altura do cartão: no máximo 780px */
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    /* corta o conteúdo nas bordas arredondadas */
+  }
+
+  .tela-escura {
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    border: 1px solid #2a2a2a;
+  }
+
+  .tela-topo {
+    padding: 28px 32px 12px;
+  }
+
+  .tela-corpo {
+    padding: 8px 32px 24px;
+  }
+
+  .tela-rodape {
+    padding: 16px 32px 28px;
+  }
+
+  /* Horários em 4 colunas: aproveita a largura do PC */
+  .lista-horarios {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* No PC o quadradinho ficaria enorme: altura fixa e menor */
+  .cal-dia {
+    aspect-ratio: auto;
+    height: 42px;
+  }
+
+  /* Barra de rolagem fina e discreta na faixa de dias
+     (no PC ela aparece, no celular se rola com o dedo) */
+  .lista-dias {
+    scrollbar-width: thin;
+    scrollbar-color: var(--borda) transparent;
+  }
+}
+
+/* ===== PAINEL DO LAVA-JATO ===== */
+/* Topo do painel: título à esquerda, "Sair" à direita */
+.painel-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.painel-topo h2 {
+  margin-top: 2px;
+}
+
+/* No login, o rodapé escuro vira formulário: deixa o texto dos campos escuro */
+#form-login .campo {
+  text-align: left;
+}
+
+/* ----- Agenda do dia ----- */
+.agenda-dia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.agenda-dia h3 {
+  font-size: 1.1rem;
+}
+
+.agenda-dia h3::first-letter {
+  text-transform: uppercase;
+}
+
+.agenda-hoje {
+  background: none;
+  border: none;
+  color: var(--dourado);
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
+.lista-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+.agendamento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--cartao);
+  border-radius: var(--raio);
+  border-left: 4px solid var(--dourado);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.agendamento-hora {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  font-size: 1.1rem;
+  min-width: 56px;
+}
+
+.agendamento-hora span {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.agendamento-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.agendamento-info a {
+  color: var(--whatsapp);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.botao-cancelar {
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--erro);
+  color: var(--erro);
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+/* Cancelado: fica apagado e riscado */
+/* (a opacidade vai nos filhos porque a animação "surgir" controla a do cartão) */
+.agendamento.cancelado {
+  border-left-color: var(--borda);
+}
+
+.agendamento.cancelado>* {
+  opacity: 0.5;
+}
+
+.agendamento.cancelado .agendamento-hora {
+  text-decoration: line-through;
+}
+
+/* ----- Abas do painel ----- */
+.abas {
+  display: flex;
+  gap: 8px;
+  padding: 0 20px 12px;
+}
+
+.aba {
+  flex: 1;
+  padding: 10px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  /* formato de pílula */
+  color: var(--texto);
+}
+
+.aba.ativa {
+  background: var(--escuro);
+  border-color: var(--escuro);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ----- Editar serviços ----- */
+.lista-editar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.form-editar {
+  background: var(--cartao);
+  border-radius: var(--raio);
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-editar.inativo>* {
+  opacity: 0.6;
+}
+
+/* Rótulo em cima, campo embaixo */
+.mini-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.mini-campo input {
+  padding: 10px 12px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  font-size: 1rem;
+  color: var(--texto);
+  width: 100%;
+}
+
+.mini-campo input:focus {
+  outline: none;
+  border-color: var(--dourado);
+}
+
+/* Duração, preço e posição lado a lado */
+.form-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr 80px;
+  gap: 10px;
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--dourado);
+}
+
+.form-rodape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-rodape .botao-principal {
+  width: auto;
+  padding: 10px 24px;
+  font-size: 0.95rem;
+}
+
+.form-status {
+  font-size: 0.9rem;
+  color: var(--sucesso);
+}
+
+.form-status.erro {
+  color: var(--erro);
+  margin: 0;
+}
+
+/* ===== PAINEL NO PC (1024px ou mais) =====
+   No celular o painel continua igual. No PC ele deixa de ser um "cartão"
+   e vira um painel de verdade: barra escura à esquerda + conteúdo largo. */
+.painel-logo {
+  display: none;
+  /* no celular o logo não aparece */
+}
+
+@media (min-width: 1024px) {
+
+  /* Quando o painel está aberto, a página não tem margem nem fundo cinza */
+  body:has(#tela-painel.ativa) {
+    padding: 0;
+    background: var(--fundo);
+  }
+
+  /* grid = divide a tela em colunas: 260px para a lateral, o resto (1fr) para o conteúdo */
+  #tela-painel.ativa {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  /* Barra lateral escura, grudada na tela ao rolar */
+  .painel-lateral {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--escuro);
+    color: #fff;
+    padding: 28px 16px;
+  }
+
+  .painel-topo {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 0 24px;
+  }
+
+  .painel-logo {
+    display: block;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    margin-bottom: 12px;
+  }
+
+  .painel-topo .tela-subtitulo {
+    color: #a1a1aa;
+    font-size: 0.8rem;
+  }
+
+  .painel-topo h2 {
+    font-size: 1.2rem;
+  }
+
+  /* Abas em pé, uma embaixo da outra (menu lateral) */
+  .abas {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .abas .aba {
+    flex: none;
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 1rem;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: #d4d4d8;
+  }
+
+  .abas .aba:hover {
+    background: #27272a;
+    color: #fff;
+  }
+
+  .abas .aba.ativa {
+    background: var(--dourado);
+    color: var(--sobre-dourado);
+  }
+
+  /* Conteúdo: largo, mas com limite para não esticar demais em monitor grande */
+  #tela-painel .tela-corpo {
+    padding: 40px 48px;
+    max-width: 1100px;
+    width: 100%;
+  }
+
+  /* Agenda: título do dia maior */
+  .agenda-dia {
+    justify-content: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+
+  .agenda-dia>div {
+    order: -1;
+    /* título antes das setas */
+    margin-right: auto;
+  }
+
+  .agenda-dia h3 {
+    font-size: 1.6rem;
+  }
+
+  .agendamento {
+    padding: 18px 24px;
+  }
+
+  .agendamento-info {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .agendamento-info strong {
+    min-width: 200px;
+  }
+
+  .agendamento-info .ag-servico {
+    min-width: 200px;
+    color: var(--texto-suave);
+  }
+
+  /* Serviços: 2 cartões por linha */
+  #lista-editar-servicos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  #botao-novo-servico {
+    width: auto;
+    padding: 12px 24px;
+  }
+
+  /* Horários e folgas lado a lado */
+  .horarios-grade {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 32px;
+    align-items: start;
+  }
+}
+
+/* ===== ÍCONES (SVG) =====
+   Desenhos de linha que usam a cor do texto (currentColor):
+   mudou a cor do botão, o ícone muda junto. */
+.icone {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.campo-icone {
+  display: flex;
+  color: var(--texto-suave);
+}
+
+.aba,
+.ag-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ag-whatsapp .icone {
+  width: 16px;
+  height: 16px;
+}
+
+/* ===== ANIMAÇÕES =====
+   @keyframes = um "roteiro": começa invisível e 8px abaixo, termina no lugar. */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Ao trocar de aba ou entrar no painel, o conteúdo surge suavemente */
+#tela-painel.ativa,
+.secao:not(.escondido) {
+  animation: surgir 0.3s ease;
+}
+
+/* Cartões entram um depois do outro (efeito "cascata") */
+.agendamento,
+.form-editar,
+.folga {
+  animation: surgir 0.35s ease both;
+}
+
+.lista-agenda> :nth-child(2),
+.lista-editar> :nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.lista-agenda> :nth-child(3),
+.lista-editar> :nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.lista-agenda> :nth-child(4),
+.lista-editar> :nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.lista-agenda> :nth-child(5),
+.lista-editar> :nth-child(5) {
+  animation-delay: 0.2s;
+}
+
+.lista-agenda> :nth-child(n+6),
+.lista-editar> :nth-child(n+6) {
+  animation-delay: 0.25s;
+}
+
+/* transition = muda de um estado para outro aos poucos (em vez de "pular") */
+.agendamento,
+.form-editar,
+.aba,
+.botao-principal,
+.botao-secundario,
+.botao-cancelar,
+.calendario-seta {
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+@media (hover: hover) {
+
+  /* Cartão "levanta" um pouquinho com o mouse em cima */
+  .agendamento:not(.cancelado):hover,
+  .form-editar:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .botao-cancelar:hover {
+    background: var(--erro);
+    color: #fff;
+  }
+
+  .calendario-seta:not(:disabled):hover {
+    background: var(--borda);
+  }
+}
+
+/* Botão "afunda" ao clicar */
+.botao-principal:not(:disabled):active,
+.aba:active {
+  transform: scale(0.97);
+}
+
+/* Acessibilidade: quem pediu ao sistema "reduzir movimento" fica sem animação */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== Centralizar o conteúdo do painel no PC ===== */
+@media (min-width: 1024px) {
+  #tela-painel .tela-corpo {
+    justify-self: center;
+    /* centraliza dentro da coluna do grid */
+    max-width: 960px;
+  }
+
+  .abas .aba {
+    justify-content: flex-start;
+  }
+}
+
+/* ===== ABA HORÁRIOS (visual novo) ===== */
+.abas .aba {
+  font-size: 0.9rem;
+  padding: 10px 6px;
+}
+
+/* Cada bloco (semana / folgas) é um cartão branco */
+.bloco {
+  background: var(--cartao);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  margin-bottom: 20px;
+}
+
+.bloco-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.secao-titulo {
+  font-size: 1.1rem;
+}
+
+.secao-titulo+.tela-subtitulo {
+  margin-bottom: 12px;
+}
+
+.bloco-topo .tela-subtitulo {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+/* Selo arredondado: "5 dias abertos" */
+.selo {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dourado);
+  /* color-mix = mistura a cor do tema com branco (fica um fundo clarinho) */
+  background: color-mix(in srgb, var(--dourado) 14%, var(--cartao));
+}
+
+/* ----- Linha de cada dia: [interruptor] Terça  [09:00] até [20:00] ----- */
+.lista-semana {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dia-semana-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dourado) 6%, var(--cartao));
+  transition: background 0.2s;
+}
+
+.dia-semana-linha.fechado {
+  background: var(--fundo);
+}
+
+.dia-nome {
+  font-weight: 600;
+  min-width: 70px;
+}
+
+.dia-semana-linha.fechado .dia-nome {
+  color: var(--texto-suave);
+}
+
+.dia-horas {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  /* empurra as horas para a direita */
+}
+
+.hora {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hora small {
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+}
+
+.hora input {
+  padding: 6px 8px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--cartao);
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--texto);
+}
+
+.hora input:focus {
+  outline: none;
+  border-color: var(--dourado);
+}
+
+.hora-ate {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  padding-bottom: 8px;
+}
+
+.dia-fechado {
+  display: none;
+  margin-left: auto;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Fechado: esconde as horas e mostra "Fechado" */
+.dia-semana-linha.fechado .dia-horas {
+  display: none;
+}
+
+.dia-semana-linha.fechado .dia-fechado {
+  display: inline;
+}
+
+/* No celular as horas descem para uma segunda linha, embaixo do nome do dia */
+@media (max-width: 520px) {
+  .bloco {
+    padding: 16px;
+  }
+
+  .dia-semana-linha {
+    flex-wrap: wrap; /* deixa quebrar a linha */
+  }
+
+  .dia-horas {
+    width: 100%;
+    margin-left: 0;
+    padding-left: 56px; /* alinha com o nome do dia */
+  }
+
+  .hora {
+    flex: 1;
+  }
+
+  .hora input {
+    width: 100%;
+  }
+}
+
+/* ----- Interruptor (liga/desliga) feito só com CSS -----
+   O checkbox de verdade fica invisível; o que aparece é o "trilho" com a bolinha. */
+.interruptor {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  cursor: pointer;
+}
+
+.interruptor input {
+  position: absolute;
+  opacity: 0;
+  /* invisível, mas continua funcionando (e acessível pelo teclado) */
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.interruptor-trilho {
+  position: absolute;
+  inset: 0;
+  /* ocupa o espaço todo do .interruptor */
+  background: #d4d4d8;
+  border-radius: 999px;
+  transition: background 0.2s;
+  pointer-events: none;
+}
+
+/* A bolinha branca (::before = um elemento "extra" criado pelo CSS) */
+.interruptor-trilho::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+
+/* Ligado: trilho colorido e bolinha vai para a direita.
+   "+" = o elemento que vem logo depois do input marcado */
+.interruptor input:checked+.interruptor-trilho {
+  background: var(--dourado);
+}
+
+.interruptor input:checked+.interruptor-trilho::before {
+  transform: translateX(18px);
+}
+
+.interruptor input:focus-visible+.interruptor-trilho {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+/* ----- Folgas ----- */
+.form-folga {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.form-folga .botao-principal,
+.form-folga .form-status {
+  grid-column: 1 / -1;
+  /* ocupa a linha inteira */
+}
+
+.form-folga .botao-principal {
+  padding: 12px;
+  font-size: 0.95rem;
+}
+
+.lista-folgas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.folga {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  animation: surgir 0.35s ease both;
+}
+
+/* "Folhinha" de calendário: número grande + mês */
+.folga-data {
+  width: 52px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--escuro);
+  color: #fff;
+  line-height: 1.1;
+}
+
+.folga-data strong {
+  font-size: 1.3rem;
+}
+
+.folga-data span {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--dourado);
+  font-weight: 600;
+}
+
+.folga-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.folga-info strong::first-letter {
+  text-transform: uppercase;
+}
+
+.folga-info span {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* Botão só com ícone (lixeira) */
+.botao-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-suave);
+  transition: background 0.2s, color 0.2s;
+}
+
+.botao-icone:hover {
+  background: color-mix(in srgb, var(--erro) 10%, var(--cartao));
+  color: var(--erro);
+}
+
+@media (min-width: 1024px) {
+  .horarios-grade {
+    grid-template-columns: 3fr 2fr;
+    gap: 24px;
+  }
+
+  .bloco {
+    margin-bottom: 0;
+  }
+}
+
+/* ===== ABA SERVIÇOS (visual novo) ===== */
+.botao-pequeno {
+  width: auto;
+  flex-shrink: 0;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+}
+
+.servico-cartao {
+  background: var(--cartao);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  animation: surgir 0.35s ease both;
+  transition: box-shadow 0.2s;
+}
+
+.servico-cartao[open] {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* A "cabeça" do cartão, sempre visível */
+.servico-cartao summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  /* tira o triângulo padrão do navegador */
+}
+
+.servico-cartao summary::-webkit-details-marker {
+  display: none;
+  /* tira o triângulo no Safari */
+}
+
+.servico-cartao-icone {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--escuro);
+  color: var(--dourado);
+}
+
+.servico-cartao-icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.servico-cartao-texto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sc-detalhe {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.selo-apagado {
+  color: var(--texto-suave);
+  background: var(--fundo);
+}
+
+.servico-cartao-seta {
+  display: flex;
+  color: var(--texto-suave);
+  transition: transform 0.25s;
+}
+
+/* Aberto: a setinha gira para cima */
+.servico-cartao[open] .servico-cartao-seta {
+  transform: rotate(180deg);
+}
+
+.servico-cartao.inativo .servico-cartao-icone {
+  background: var(--borda);
+  color: var(--texto-suave);
+}
+
+.servico-cartao.inativo .sc-nome {
+  color: var(--texto-suave);
+}
+
+/* O formulário que aparece quando o cartão abre */
+.servico-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--borda);
+  padding-top: 16px;
+  animation: surgir 0.25s ease;
+}
+
+.servico-form .form-rodape {
+  flex-wrap: wrap;
+}
+
+.interruptor-rotulo {
+  font-size: 0.95rem;
+}
+
+.servico-form .form-rodape .botao-principal {
+  margin-left: auto;
+  /* Salvar vai para a direita */
+}
+
+@media (hover: hover) {
+  .servico-cartao summary:hover {
+    background: color-mix(in srgb, var(--dourado) 5%, var(--cartao));
+  }
+}
+
+@media (min-width: 1024px) {
+  #lista-editar-servicos {
+    align-items: start;
+    /* cartão aberto não estica o vizinho */
+  }
+}
+/* ===== MODO ESCURO =====
+   Como o site todo usa variáveis (var(--cartao), var(--texto)...),
+   basta trocar o valor delas aqui que tudo muda junto. */
+[data-tema="escuro"] {
+  --fundo: #0f0f11;
+  --cartao: #1b1b1f;
+  --borda: #2e2e34;
+  --texto: #f4f4f5;
+  --texto-suave: #a1a1aa;
+  --escuro: #09090b;
+  color-scheme: dark; /* campos de data/hora e barras de rolagem também ficam escuros */
+}
+
+/* Troca suave entre os modos */
+body,
+.bloco,
+.servico-cartao,
+.agendamento,
+.dia-semana-linha {
+  transition: background 0.3s, color 0.3s;
+}
+
+[data-tema="escuro"] .interruptor-trilho {
+  background: #3f3f46;
+}
+
+[data-tema="escuro"] .botao-cancelar:hover {
+  color: #fff;
+}
+
+[data-tema="escuro"] .painel-lateral {
+  border-right: 1px solid var(--borda);
+}
+
+/* Lixeira do serviço: fica à direita, antes do Salvar */
+.servico-form .botao-excluir {
+  margin-left: auto;
+}
+
+.servico-form .form-rodape .botao-principal {
+  margin-left: 0;
+}
+
+/* ===== PERFIL (avatar + menu com modo de cor e Sair) ===== */
+.perfil {
+  position: relative; /* o menu se posiciona em relação a ele */
+  flex-shrink: 0;
+}
+
+.perfil-botao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none; /* tira o triângulo do <details> */
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.perfil-botao::-webkit-details-marker {
+  display: none;
+}
+
+/* Bolinha com a inicial */
+.avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--dourado);
+  color: var(--sobre-dourado);
+  font-weight: 700;
+  font-size: 1.1rem;
+  transition: box-shadow 0.2s;
+}
+
+.perfil[open] .avatar,
+.perfil-botao:hover .avatar {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dourado) 35%, transparent);
+}
+
+/* No celular, só o avatar aparece */
+.perfil-texto {
+  display: none;
+}
+
+/* O menu que abre */
+.perfil-menu {
+  position: absolute;
+  top: calc(100% + 8px); /* logo abaixo do avatar */
+  right: 0;
+  z-index: 10; /* fica por cima do resto */
+  width: 240px;
+  padding: 8px;
+  background: var(--cartao);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  text-align: left;
+  animation: surgir 0.2s ease;
+}
+
+.perfil-menu-titulo {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  padding: 6px 10px 0;
+}
+
+.perfil-menu-email {
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0 10px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis; /* e-mail grande termina em "..." */
+  white-space: nowrap;
+}
+
+.perfil-menu hr {
+  border: none;
+  border-top: 1px solid var(--borda);
+  margin: 6px 0;
+}
+
+/* Itens do menu */
+.perfil-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  color: var(--texto);
+  font-size: 0.95rem;
+  text-align: left;
+  transition: background 0.2s, color 0.2s;
+}
+
+.perfil-item:hover {
+  background: var(--fundo);
+}
+
+.perfil-sair {
+  color: var(--erro);
+}
+
+.perfil-sair:hover {
+  background: color-mix(in srgb, var(--erro) 10%, var(--cartao));
+}
+
+/* PC: perfil no rodapé da barra lateral, menu abre PARA CIMA */
+@media (min-width: 1024px) {
+  .painel-topo {
+    position: static;
+  }
+
+  .perfil {
+    position: absolute;
+    bottom: 20px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .perfil-botao {
+    padding: 8px;
+    border-radius: 12px;
+    color: #fff;
+    transition: background 0.2s;
+  }
+
+  .perfil-botao:hover,
+  .perfil[open] .perfil-botao {
+    background: #27272a;
+  }
+
+  .perfil-texto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .perfil-texto small {
+    color: #a1a1aa;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .perfil-menu {
+    top: auto;
+    bottom: calc(100% + 8px); /* em cima do botão */
+    left: 0;
+    right: 0;
+    width: auto;
+  }
+}
+
+/* ===== Botão de tema flutuante (site do cliente) ===== */
+.botao-tema-flutuante {
+  position: fixed; /* fica parado no canto, mesmo rolando a página */
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+  background: var(--cartao);
+  color: var(--texto);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s, background 0.3s, color 0.3s;
+}
+
+.botao-tema-flutuante:hover {
+  transform: rotate(-15deg) scale(1.05);
+}
+
+/* Na tela inicial (escura) o botão fica translúcido para combinar */
+body:has(.tela-escura.ativa) .botao-tema-flutuante {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* Fundo da página no PC, no modo escuro */
+@media (min-width: 768px) {
+  [data-tema="escuro"] body {
+    background: #050506;
+  }
+}
+
+/* Lua no modo claro, sol no modo escuro */
+.icone-sol { display: none; }
+[data-tema="escuro"] .icone-lua { display: none; }
+[data-tema="escuro"] .icone-sol { display: block; }
+
+/* ===== Calendário na agenda do painel ===== */
+.agenda-grade {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.agenda-calendario {
+  margin-top: 0;
+}
+
+/* No painel os dias do calendário têm altura fixa (não ficam quadradões) */
+.agenda-calendario .cal-dia {
+  position: relative;
+  aspect-ratio: auto;
+  height: 40px;
+}
+
+/* Hoje: número na cor do tema */
+.agenda-calendario .cal-dia.hoje {
+  color: var(--dourado);
+  font-weight: 700;
+}
+
+/* Pontinho embaixo do número nos dias com agendamento */
+.cal-dia.tem-agendamento::after,
+.calendario-legenda .ponto {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dourado);
+}
+
+.cal-dia.tem-agendamento::after {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.cal-dia.selecionado.tem-agendamento::after {
+  background: var(--sobre-dourado);
+}
+
+.cal-dia.selecionado.hoje {
+  color: var(--sobre-dourado);
+}
+
+.calendario-legenda {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* PC: lista à esquerda, calendário fixo à direita */
+@media (min-width: 1024px) {
+  .agenda-grade {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    align-items: start;
+  }
+
+  .agenda-calendario {
+    position: sticky;
+    top: 40px;
+  }
+
+  /* Com o calendário ao lado, a linha do agendamento fica mais compacta */
+  .agendamento-info strong,
+  .agendamento-info .ag-servico {
+    min-width: 140px;
+  }
+}
+
+/* ===== RESUMO DO DIA (KPIs) =====
+   KPI = "indicador": um número importante em destaque */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* celular: 2 por linha */
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--cartao);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  animation: surgir 0.35s ease both;
+}
+
+.kpi-rotulo {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.kpi-valor {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.kpi-detalhe {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* O primeiro cartão ganha a cor do tema */
+.kpi:first-child {
+  background: var(--dourado);
+  color: var(--sobre-dourado);
+}
+
+.kpi:first-child .kpi-rotulo {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* Dia sem agendamento: cartão tracejado com ícone */
+.agenda-vazia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 48px 24px;
+  border: 2px dashed var(--borda);
+  border-radius: 16px;
+  text-align: center;
+  color: var(--texto-suave);
+  animation: surgir 0.35s ease both;
+}
+
+.agenda-vazia .icone {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 6px;
+  color: var(--dourado);
+}
+
+.agenda-vazia strong {
+  color: var(--texto);
+}
+
+/* ===== PC: aproveitar melhor a largura ===== */
+@media (min-width: 1024px) {
+  #tela-painel .tela-corpo {
+    max-width: 1400px;
+    padding: 40px 56px;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(4, 1fr); /* 4 lado a lado */
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi {
+    padding: 20px 22px;
+  }
+
+  .kpi-valor {
+    font-size: 1.9rem;
+  }
+
+  .agenda-grade {
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+  }
+
+  /* Na linha do agendamento, as colunas se distribuem pelo espaço */
+  .agendamento-info strong,
+  .agendamento-info .ag-servico {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Telas bem largas: serviços em 3 colunas */
+@media (min-width: 1500px) {
+  #lista-editar-servicos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ===== Ordem dos serviços (setas) ===== */
+.servico-cartao-icone {
+  position: relative;
+}
+
+/* Numerozinho da posição no canto do ícone: "1º" */
+.sc-posicao {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--dourado);
+  color: var(--sobre-dourado);
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 2px solid var(--cartao);
+}
+
+.sc-mover {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.botao-mover {
+  width: 30px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--cartao);
+  color: var(--texto);
+  transition: background 0.2s, color 0.2s;
+}
+
+.botao-mover .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.botao-mover:not(:disabled):hover {
+  background: var(--dourado);
+  border-color: var(--dourado);
+  color: var(--sobre-dourado);
+}
+
+.botao-mover:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Sem o campo Posição, a linha de campos fica com 2 colunas */
+.servico-form .form-linha {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ===== CORES DO TEMA (escolhida no painel) =====
+   data-cor fica no <html>. Cada cor troca o destaque (--dourado)
+   e a cor do texto que vai em cima dele (--sobre-dourado). */
+[data-cor="vermelho"] {
+  --dourado: #c94a4a;
+  --sobre-dourado: #fff;
+}
+
+[data-cor="azul"] {
+  --dourado: #3b82c4;
+  --sobre-dourado: #fff;
+}
+
+/* Amarelo é claro: texto branco não teria contraste, então o texto fica escuro */
+[data-cor="amarelo"] {
+  --dourado: #d9a514;
+  --sobre-dourado: #1a1a1a;
+}
+
+/* Branco: no modo claro vira preto (branco sumiria no fundo claro) */
+[data-cor="branco"] {
+  --dourado: #18181b;
+  --sobre-dourado: #fff;
+}
+
+[data-tema="escuro"][data-cor="branco"] {
+  --dourado: #f4f4f5;
+  --sobre-dourado: #18181b;
+}
+
+/* ----- Escolha da cor no menu do perfil ----- */
+.cores {
+  display: flex;
+  gap: 10px;
+  padding: 4px 10px 10px;
+}
+
+.cor-opcao {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--borda);
+  background: var(--amostra); /* cada bolinha recebe sua cor pelo atributo style */
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cor-opcao:hover {
+  transform: scale(1.1);
+}
+
+/* A cor escolhida ganha um anel em volta */
+.cor-opcao.ativa {
+  box-shadow: 0 0 0 2px var(--cartao), 0 0 0 4px var(--texto);
+}
+
+/* Áreas que são SEMPRE escuras (tela inicial, login, barra lateral do PC):
+   com a cor "branco", o destaque ali precisa ser claro para aparecer */
+[data-cor="branco"] .tela-escura,
+[data-cor="branco"] .painel-lateral {
+  --dourado: #f4f4f5;
+  --sobre-dourado: #18181b;
+}
+
+[data-cor="branco"] .servico-icone,
+[data-cor="branco"] .servico-cartao-icone,
+[data-cor="branco"] .folga-data span {
+  color: #f4f4f5;
+}
+
+@media (max-width: 1023px) {
+  /* No celular a "lateral" fica no topo claro: volta ao destaque normal */
+  [data-cor="branco"] .painel-lateral {
+    --dourado: #18181b;
+    --sobre-dourado: #fff;
+  }
+
+  [data-tema="escuro"][data-cor="branco"] .painel-lateral {
+    --dourado: #f4f4f5;
+    --sobre-dourado: #18181b;
+  }
+}
+
+/* ===== Olhinho da senha ===== */
+.botao-ver-senha {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.botao-ver-senha:hover {
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+/* Mostra o olho aberto ou o riscado, conforme o estado */
+.icone-olho-fechado { display: none; }
+.botao-ver-senha.mostrando .icone-olho { display: none; }
+.botao-ver-senha.mostrando .icone-olho-fechado { display: block; }
+
+/* A mensagem de erro do login ficava cinza (a regra ".inicio-rodape p" ganhava).
+   Com o id, esta regra é mais específica e vence. */
+#login-erro {
+  color: #f87171;
+  margin: 0 0 12px;
+  font-weight: 600;
+}

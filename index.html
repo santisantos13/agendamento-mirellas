@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- Faz o site se ajustar à tela do celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendamento | Mirella's Detail's</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- "defer": baixa agora, mas só executa depois que a página foi montada -->
+  <!-- Tema claro/escuro: sem defer, para aplicar antes da página aparecer -->
+  <script src="tema.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <!-- Botão flutuante de modo claro/escuro (a lógica está no tema.js) -->
+  <button class="botao-tema botao-tema-flutuante" aria-label="Alternar modo claro/escuro" title="Modo claro/escuro"><svg class="icone icone-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg><svg class="icone icone-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+
+  <!-- ===== TELA 1: INÍCIO ===== -->
+  <section class="tela tela-escura ativa" id="tela-inicio">
+    <div class="inicio-conteudo">
+      <!-- Logo do lava-jato (imagem na pasta img/) -->
+      <img class="logo" src="img/logo.webp" alt="Logo Mirella's Detail's">
+
+      <!-- O JS troca "Carregando..." pelo nome do lava-jato -->
+      <h1 id="titulo">Carregando...</h1>
+    </div>
+
+    <div class="inicio-rodape">
+      <h2>Agendamento Online</h2>
+      <p>Escolha seu serviço e agende seu horário de forma rápida e fácil.</p>
+
+      <button class="botao-principal" id="botao-comecar" disabled>Agendar agora</button>
+
+      <ul class="selos">
+        <li>✓ Rápido</li>
+        <li>✓ Fácil</li>
+        <li>✓ Seguro</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== TELA 2: SERVIÇO ===== -->
+  <section class="tela" id="tela-servico">
+    <header class="tela-topo">
+      <button class="botao-voltar" data-voltar="tela-inicio">‹ Voltar</button>
+      <h2>Escolha um serviço</h2>
+    </header>
+
+    <!-- O JS cria um botão para cada serviço aqui dentro -->
+    <div class="tela-corpo lista-servicos" id="lista-servicos"></div>
+
+    <footer class="tela-rodape">
+      <button class="botao-principal" id="proximo-servico" disabled>Próximo: escolher data</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 3: DATA ===== -->
+  <section class="tela" id="tela-data">
+    <header class="tela-topo">
+      <button class="botao-voltar" data-voltar="tela-servico">‹ Voltar</button>
+      <h2>Escolha uma data</h2>
+    </header>
+
+    <div class="tela-corpo">
+      <!-- O JS cria os próximos 14 dias aqui dentro (faixa que rola para o lado) -->
+      <div class="lista-dias" id="lista-dias"></div>
+
+      <!-- Calendário do mês, sempre aberto (mais fácil para quem não está acostumado a rolar) -->
+      <div class="calendario">
+        <div class="calendario-topo">
+          <button class="calendario-seta" id="mes-anterior" aria-label="Mês anterior">‹</button>
+          <h3 id="calendario-titulo"></h3>
+          <button class="calendario-seta" id="mes-seguinte" aria-label="Próximo mês">›</button>
+        </div>
+
+        <div class="calendario-semana">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+
+        <!-- O JS cria os dias do mês aqui dentro -->
+        <div class="calendario-grade" id="calendario-grade"></div>
+      </div>
+      <p class="dia-escolhido" id="dia-escolhido">Nenhum dia escolhido</p>
+    </div>
+
+    <footer class="tela-rodape">
+      <button class="botao-principal" id="proximo-data" disabled>Próximo: escolher horário</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 4: HORÁRIO ===== -->
+  <section class="tela" id="tela-horario">
+    <header class="tela-topo">
+      <button class="botao-voltar" data-voltar="tela-data">‹ Voltar</button>
+      <h2>Horários disponíveis</h2>
+      <p class="tela-subtitulo" id="horario-dia"></p>
+    </header>
+
+    <div class="tela-corpo">
+      <!-- O JS cria um botão para cada horário livre aqui dentro -->
+      <div class="lista-horarios" id="lista-horarios"></div>
+      <p class="aviso escondido" id="sem-horarios">Nenhum horário livre neste dia. Volte e escolha outra data.</p>
+    </div>
+
+    <footer class="tela-rodape">
+      <button class="botao-principal" id="proximo-horario" disabled>Próximo: seus dados</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 5: DADOS E RESUMO ===== -->
+  <section class="tela" id="tela-dados">
+    <header class="tela-topo">
+      <button class="botao-voltar" data-voltar="tela-horario">‹ Voltar</button>
+      <h2>Finalize seu agendamento</h2>
+    </header>
+
+    <form class="tela-corpo" id="formulario">
+      <label class="campo">
+        <span class="campo-icone">👤</span>
+        <span class="campo-texto">
+          <span class="campo-rotulo">Seu nome</span>
+          <input type="text" id="campo-nome" placeholder="Ex.: João Silva" required>
+        </span>
+      </label>
+
+      <label class="campo">
+        <span class="campo-icone">📱</span>
+        <span class="campo-texto">
+          <span class="campo-rotulo">Seu WhatsApp</span>
+          <input type="tel" id="campo-telefone" placeholder="(11) 98765-4321" required>
+        </span>
+      </label>
+
+      <!-- Resumo: o JS preenche os <span> -->
+      <div class="resumo">
+        <h3>Resumo do agendamento</h3>
+        <div class="resumo-linha">
+          <span class="resumo-icone">🚗</span>
+          <div>
+            <strong id="resumo-servico"></strong>
+            <span id="resumo-duracao"></span>
+          </div>
+        </div>
+        <div class="resumo-linha">
+          <span class="resumo-icone">📅</span>
+          <div>
+            <strong id="resumo-data"></strong>
+            <span id="resumo-hora"></span>
+          </div>
+        </div>
+      </div>
+
+      <p class="privacidade">Seus dados são usados apenas para este agendamento.</p>
+
+      <!-- Mensagem de erro (ex.: "horário acabou de ser reservado") -->
+      <p class="erro escondido" id="mensagem-erro"></p>
+
+      <button type="submit" class="botao-principal" id="botao-confirmar">✓ Confirmar agendamento</button>
+    </form>
+  </section>
+
+  <!-- ===== TELA 6: SUCESSO ===== -->
+  <section class="tela" id="tela-sucesso">
+    <div class="sucesso">
+      <div class="icone-ok">✓</div>
+      <h2>Agendamento realizado com sucesso!</h2>
+      <p id="resumo-final"></p>
+      <p class="sucesso-dica">A Mirella's Detail's já foi avisada. Dica: tire um print desta tela para lembrar do horário.</p>
+
+      <a href="#" class="botao-whatsapp" id="botao-whatsapp" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <button class="botao-secundario" id="botao-reiniciar">Voltar para o início</button>
+    </div>
+  </section>
+
+</body>
+
+</html>

@@ -1,0 +1,7 @@
+# Arquivos que o Git deve IGNORAR (não vão para o GitHub)
+
+# Cópias manuais antigas: o próprio Git agora guarda o histórico
+backup/
+
+# Configurações pessoais do editor
+.vscode/
