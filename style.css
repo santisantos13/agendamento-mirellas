@@ -802,7 +802,8 @@ button {
   color: var(--texto-suave);
 }
 
-.mini-campo input {
+.mini-campo input,
+.mini-campo select {
   padding: 10px 12px;
   background: var(--cartao);
   border: 1px solid var(--borda);
@@ -812,7 +813,8 @@ button {
   width: 100%;
 }
 
-.mini-campo input:focus {
+.mini-campo input:focus,
+.mini-campo select:focus {
   outline: none;
   border-color: var(--dourado);
 }
@@ -2107,6 +2109,11 @@ body:has(.tela-escura.ativa) .botao-tema-flutuante {
 /* Sem o campo Posição, a linha de campos fica com 2 colunas */
 .servico-form .form-linha {
   grid-template-columns: 1fr 1fr;
+}
+
+/* Preços por porte (pequeno, médio, grande): 3 colunas */
+.servico-form .form-linha-precos {
+  grid-template-columns: 1fr 1fr 1fr;
 }
 
 /* ===== CORES DO TEMA (escolhida no painel) =====

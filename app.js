@@ -8,6 +8,16 @@ let estabelecimento = null;
 let servicoEscolhido = null;
 let horarioEscolhido = null;
 let diaEscolhido = null;
+let porteEscolhido = null; // 'pequeno', 'medio', 'grande' ou 'moto'
+let todosServicos = [];    // carregados uma vez; a lista na tela é filtrada pelo veículo
+
+// Nome bonito de cada porte (para o resumo e a mensagem do WhatsApp)
+const NOMES_PORTE = {
+  pequeno: 'Carro pequeno',
+  medio: 'Carro médio',
+  grande: 'Carro grande',
+  moto: 'Moto'
+};
 
 // Lava-jato do endereço (?b=mirellas)
 const slug = new URLSearchParams(window.location.search).get('b');
@@ -25,7 +35,21 @@ document.querySelectorAll('[data-voltar]').forEach((botao) => {
 });
 
 // Botões de avançar
-document.querySelector('#botao-comecar').addEventListener('click', () => mostrarTela('tela-servico'));
+document.querySelector('#botao-comecar').addEventListener('click', () => mostrarTela('tela-veiculo'));
+document.querySelector('#proximo-veiculo').addEventListener('click', () => {
+  mostrarServicos(); // monta a lista de novo, com os preços do porte escolhido
+  mostrarTela('tela-servico');
+});
+
+// Cartões de veículo: igual aos serviços, só um fica selecionado
+document.querySelectorAll('.veiculo').forEach((botao) => {
+  botao.addEventListener('click', () => {
+    document.querySelectorAll('.veiculo').forEach((b) => b.classList.remove('selecionado'));
+    botao.classList.add('selecionado');
+    porteEscolhido = botao.dataset.porte; // lê o data-porte do HTML
+    document.querySelector('#proximo-veiculo').disabled = false;
+  });
+});
 document.querySelector('#proximo-servico').addEventListener('click', () => mostrarTela('tela-data'));
 document.querySelector('#proximo-data').addEventListener('click', () => {
   mostrarTela('tela-horario');
@@ -48,11 +72,26 @@ function formatarDuracao(minutos) {
   return `${horas}h ${resto}min`;
 }
 
+// Preço do serviço para o porte escolhido.
+// "preco" = pequeno (e moto). Médio/grande vazios? Usa o "preco" mesmo.
+function precoDoPorte(servico) {
+  if (porteEscolhido === 'medio' && servico.preco_medio !== null) return servico.preco_medio;
+  if (porteEscolhido === 'grande' && servico.preco_grande !== null) return servico.preco_grande;
+  return servico.preco;
+}
+
+// Serviço com preço por porte mostra o valor exato.
+// Sem preço por porte (ex.: estofados), o valor é o mínimo: "a partir de".
+function temPrecoPorPorte(servico) {
+  return servico.preco_medio !== null || servico.preco_grande !== null;
+}
+
 // Preço em Real ou "a consultar"
-function formatarPreco(preco) {
+function formatarPreco(servico) {
+  const preco = precoDoPorte(servico);
   if (preco === null) return 'a consultar';
-  // No lava-jato o preço muda com o porte do carro, então o site mostra o valor mínimo
-  return 'a partir de ' + Number(preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const valor = Number(preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return temPrecoPorPorte(servico) ? valor : `a partir de ${valor}`;
 }
 
 // Dia + hora no fuso de Brasília
@@ -243,11 +282,11 @@ async function carregar() {
 
   const { data: servicos } = await db
     .from('servicos')
-    .select('id, nome, duracao_minutos, preco')
+    .select('id, nome, duracao_minutos, preco, preco_medio, preco_grande, veiculo')
     .eq('estabelecimento_id', estabelecimento.id)
     .order('ordem'); // posição definida no painel (coluna ordem)
 
-  mostrarServicos(servicos);
+  todosServicos = servicos; // a lista aparece depois que o cliente escolhe o veículo
 
   await carregarDiasAbertos();
   mostrarDias();
@@ -267,25 +306,37 @@ function selecionarPrimeiroDiaAberto() {
   }
 }
 
-// Um cartão por serviço
-function mostrarServicos(servicos) {
+// Um cartão por serviço (só os do tipo de veículo escolhido)
+function mostrarServicos() {
   const lista = document.querySelector('#lista-servicos');
+  lista.innerHTML = '';                                       // limpa a lista anterior
+  servicoEscolhido = null;                                    // trocou o veículo: escolhe o serviço de novo
+  document.querySelector('#proximo-servico').disabled = true;
+
+  // Moto vê só serviços de moto; carro vê só serviços de carro
+  const tipo = porteEscolhido === 'moto' ? 'moto' : 'carro';
+  const servicos = todosServicos.filter((s) => s.veiculo === tipo);
+
+  if (servicos.length === 0) {
+    lista.innerHTML = '<p class="aviso">Nenhum serviço disponível para este veículo.</p>';
+    return;
+  }
 
   servicos.forEach((servico) => {
     const botao = document.createElement('button');
     botao.className = 'servico';
     botao.innerHTML = `
-      <span class="servico-icone">🚗</span>
+      <span class="servico-icone">${servico.veiculo === 'moto' ? '🏍️' : '🚗'}</span>
       <span class="servico-texto">
         <span class="servico-nome">${servico.nome}</span>
         <span class="servico-detalhe">${formatarDuracao(servico.duracao_minutos)}</span>
-        <span class="servico-preco">${formatarPreco(servico.preco)}</span>
+        <span class="servico-preco">${formatarPreco(servico)}</span>
       </span>
     `;
 
     botao.addEventListener('click', () => {
       // Destaca só o serviço clicado
-      document.querySelectorAll('.servico').forEach((b) => b.classList.remove('selecionado'));
+      document.querySelectorAll('#lista-servicos .servico').forEach((b) => b.classList.remove('selecionado'));
       botao.classList.add('selecionado');
       servicoEscolhido = servico;
       document.querySelector('#proximo-servico').disabled = false; // libera o "Próximo"
@@ -389,7 +440,9 @@ function preencherResumo() {
   });
 
   document.querySelector('#resumo-servico').textContent = servicoEscolhido.nome;
-  document.querySelector('#resumo-duracao').textContent = formatarDuracao(servicoEscolhido.duracao_minutos);
+  // Ex.: "Carro médio · 1 hora · R$ 90,00"
+  document.querySelector('#resumo-duracao').textContent =
+    `${NOMES_PORTE[porteEscolhido]} · ${formatarDuracao(servicoEscolhido.duracao_minutos)} · ${formatarPreco(servicoEscolhido)}`;
   document.querySelector('#resumo-data').textContent = data.charAt(0).toUpperCase() + data.slice(1);
   document.querySelector('#resumo-hora').textContent = `${formatarHora(horarioEscolhido)} – ${formatarHora(fim)}`;
   document.querySelector('#mensagem-erro').classList.add('escondido');
@@ -412,7 +465,8 @@ document.querySelector('#formulario').addEventListener('submit', async (evento) 
     p_servico_id: servicoEscolhido.id,
     p_inicio: horarioEscolhido.toISOString(),
     p_nome: nome,
-    p_telefone: telefone
+    p_telefone: telefone,
+    p_porte: porteEscolhido
   });
 
   botao.disabled = false;
@@ -438,13 +492,13 @@ function mostrarConfirmacao(nome) {
   document.querySelector('#resumo-final').textContent = `${servicoEscolhido.nome} · ${dia} às ${hora}`;
 
   // Mensagem pronta para o lava-jato
-  const mensagem = `Olá! Acabei de agendar pelo site:\n${servicoEscolhido.nome}\n${dia} às ${hora}\nNome: ${nome}`;
+  const mensagem = `Olá! Acabei de agendar pelo site:\n${servicoEscolhido.nome} (${formatarPreco(servicoEscolhido)})\nVeículo: ${NOMES_PORTE[porteEscolhido]}\n${dia} às ${hora}\nNome: ${nome}`;
   const link = `https://wa.me/${estabelecimento.whatsapp}?text=${encodeURIComponent(mensagem)}`;
   document.querySelector('#botao-whatsapp').href = link;
 
   mostrarTela('tela-sucesso');
-  // O lava-jato já é avisado pelo Telegram (gatilho no banco).
-  // O WhatsApp agora é opcional: só abre se o cliente tocar no botão.
+  // Sem aviso automático por enquanto: o lava-jato fica sabendo quando o
+  // cliente toca em "Avisar no WhatsApp" (ou olhando o painel).
 }
 
 // Começa aqui

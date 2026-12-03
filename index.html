@@ -44,10 +44,54 @@
     </div>
   </section>
 
-  <!-- ===== TELA 2: SERVIÇO ===== -->
-  <section class="tela" id="tela-servico">
+  <!-- ===== TELA 2: VEÍCULO (o preço muda conforme o porte) ===== -->
+  <section class="tela" id="tela-veiculo">
     <header class="tela-topo">
       <button class="botao-voltar" data-voltar="tela-inicio">‹ Voltar</button>
+      <h2>Qual o seu veículo?</h2>
+    </header>
+
+    <!-- data-porte = o valor que vai para o banco (coluna agendamentos.porte) -->
+    <div class="tela-corpo lista-servicos" id="lista-veiculos">
+      <button class="servico veiculo" data-porte="pequeno">
+        <span class="servico-icone">🚗</span>
+        <span class="servico-texto">
+          <span class="servico-nome">Carro pequeno</span>
+          <span class="servico-detalhe">Ex.: Gol, Mobi</span>
+        </span>
+      </button>
+      <button class="servico veiculo" data-porte="medio">
+        <span class="servico-icone">🚙</span>
+        <span class="servico-texto">
+          <span class="servico-nome">Carro médio</span>
+          <span class="servico-detalhe">Ex.: HR-V, ix35</span>
+        </span>
+      </button>
+      <button class="servico veiculo" data-porte="grande">
+        <span class="servico-icone">🛻</span>
+        <span class="servico-texto">
+          <span class="servico-nome">Carro grande</span>
+          <span class="servico-detalhe">Ex.: Hilux e caminhonetes</span>
+        </span>
+      </button>
+      <button class="servico veiculo" data-porte="moto">
+        <span class="servico-icone">🏍️</span>
+        <span class="servico-texto">
+          <span class="servico-nome">Moto</span>
+          <span class="servico-detalhe">Lavagem de moto</span>
+        </span>
+      </button>
+    </div>
+
+    <footer class="tela-rodape">
+      <button class="botao-principal" id="proximo-veiculo" disabled>Próximo: escolher serviço</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 3: SERVIÇO ===== -->
+  <section class="tela" id="tela-servico">
+    <header class="tela-topo">
+      <button class="botao-voltar" data-voltar="tela-veiculo">‹ Voltar</button>
       <h2>Escolha um serviço</h2>
     </header>
 
@@ -59,7 +103,7 @@
     </footer>
   </section>
 
-  <!-- ===== TELA 3: DATA ===== -->
+  <!-- ===== TELA 4: DATA ===== -->
   <section class="tela" id="tela-data">
     <header class="tela-topo">
       <button class="botao-voltar" data-voltar="tela-servico">‹ Voltar</button>
@@ -93,7 +137,7 @@
     </footer>
   </section>
 
-  <!-- ===== TELA 4: HORÁRIO ===== -->
+  <!-- ===== TELA 5: HORÁRIO ===== -->
   <section class="tela" id="tela-horario">
     <header class="tela-topo">
       <button class="botao-voltar" data-voltar="tela-data">‹ Voltar</button>
@@ -112,7 +156,7 @@
     </footer>
   </section>
 
-  <!-- ===== TELA 5: DADOS E RESUMO ===== -->
+  <!-- ===== TELA 6: DADOS E RESUMO ===== -->
   <section class="tela" id="tela-dados">
     <header class="tela-topo">
       <button class="botao-voltar" data-voltar="tela-horario">‹ Voltar</button>
@@ -164,15 +208,15 @@
     </form>
   </section>
 
-  <!-- ===== TELA 6: SUCESSO ===== -->
+  <!-- ===== TELA 7: SUCESSO ===== -->
   <section class="tela" id="tela-sucesso">
     <div class="sucesso">
       <div class="icone-ok">✓</div>
       <h2>Agendamento realizado com sucesso!</h2>
       <p id="resumo-final"></p>
-      <p class="sucesso-dica">A Mirella's Detail's já foi avisada. Dica: tire um print desta tela para lembrar do horário.</p>
+      <p class="sucesso-dica">Seu horário já está reservado. Toque no botão abaixo para avisar a Mirella's Detail's pelo WhatsApp. Dica: tire um print desta tela para lembrar do horário.</p>
 
-      <a href="#" class="botao-whatsapp" id="botao-whatsapp" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <a href="#" class="botao-whatsapp" id="botao-whatsapp" target="_blank" rel="noopener">Avisar no WhatsApp</a>
       <button class="botao-secundario" id="botao-reiniciar">Voltar para o início</button>
     </div>
   </section>

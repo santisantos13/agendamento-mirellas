@@ -201,7 +201,7 @@ async function carregarAgenda() {
 
   const { data: agendamentos, error } = await db
     .from('agendamentos')
-    .select('id, inicio, fim, nome_cliente, telefone, status, servicos(nome, preco)') // servicos(...) = "junta" dados do serviço
+    .select('id, inicio, fim, nome_cliente, telefone, status, porte, servicos(nome, preco, preco_medio, preco_grande)') // servicos(...) = "junta" dados do serviço
     .eq('estabelecimento_id', estabelecimento.id)
     .gte('inicio', `${dia}T00:00:00-03:00`)            // a partir de 00:00 deste dia
     .lt('inicio', `${isoDia(amanha)}T00:00:00-03:00`)  // antes de 00:00 do dia seguinte
@@ -243,7 +243,7 @@ async function atualizarResumo(agendamentos) {
   document.querySelector('#kpi-proximo-nome').textContent = proximo ? proximo.nome_cliente : 'Ninguém mais neste dia';
 
   // 3) Previsão em R$: soma os preços (reduce = "acumula" um valor percorrendo a lista)
-  const total = confirmados.reduce((soma, ag) => soma + Number(ag.servicos.preco || 0), 0);
+  const total = confirmados.reduce((soma, ag) => soma + Number(precoDoAgendamento(ag) || 0), 0);
   document.querySelector('#kpi-valor').textContent =
     total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -327,6 +327,17 @@ async function desenharCalendarioAgenda() {
   }
 }
 
+// Nome de cada porte, como aparece no cartão da agenda
+const NOMES_PORTE = { pequeno: 'Carro pequeno', medio: 'Carro médio', grande: 'Carro grande', moto: 'Moto' };
+
+// Preço que vale para este agendamento (depende do porte que o cliente escolheu)
+function precoDoAgendamento(ag) {
+  const s = ag.servicos;
+  if (ag.porte === 'medio' && s.preco_medio !== null) return s.preco_medio;
+  if (ag.porte === 'grande' && s.preco_grande !== null) return s.preco_grande;
+  return s.preco;
+}
+
 // Monta o cartão de um agendamento
 function criarCartao(ag) {
   const cartao = document.createElement('div');
@@ -347,8 +358,10 @@ function criarCartao(ag) {
       <a class="ag-whatsapp" target="_blank">${ICONE_CHAT} WhatsApp</a>
     </div>`;
   cartao.querySelector('.ag-nome').textContent = ag.nome_cliente;
+  // Ex.: "Lavagem completa · Carro médio"
+  const servicoEPorte = ag.porte ? `${ag.servicos.nome} · ${NOMES_PORTE[ag.porte]}` : ag.servicos.nome;
   cartao.querySelector('.ag-servico').textContent =
-    ag.status === 'cancelado' ? `${ag.servicos.nome} · cancelado` : ag.servicos.nome;
+    ag.status === 'cancelado' ? `${servicoEPorte} · cancelado` : servicoEPorte;
   cartao.querySelector('a').href = `https://wa.me/${whatsapp}`;
 
   // Só agendamentos confirmados têm o botão Cancelar
@@ -403,7 +416,7 @@ async function carregarServicos() {
   // O dono vê também os inativos (a regra de RLS do dono permite)
   const { data: servicos, error } = await db
     .from('servicos')
-    .select('id, nome, duracao_minutos, preco, ordem, ativo')
+    .select('id, nome, duracao_minutos, preco, preco_medio, preco_grande, veiculo, ordem, ativo')
     .eq('estabelecimento_id', estabelecimento.id)
     .order('ordem');
 
@@ -514,8 +527,23 @@ function criarFormServico(servico) {
         <label class="mini-campo">Duração (min)
           <input name="duracao" type="number" min="5" step="5" required>
         </label>
-        <label class="mini-campo">Preço (R$)
+        <label class="mini-campo">Veículo
+          <select name="veiculo">
+            <option value="carro">Carro</option>
+            <option value="moto">Moto</option>
+          </select>
+        </label>
+      </div>
+      <!-- Preço por porte. Moto usa só o "Pequeno". Médio e grande vazios = o site mostra "a partir de" -->
+      <div class="form-linha form-linha-precos">
+        <label class="mini-campo">Pequeno (R$)
           <input name="preco" type="number" min="0" step="0.01" placeholder="a consultar">
+        </label>
+        <label class="mini-campo">Médio (R$)
+          <input name="preco_medio" type="number" min="0" step="0.01" placeholder="igual">
+        </label>
+        <label class="mini-campo">Grande (R$)
+          <input name="preco_grande" type="number" min="0" step="0.01" placeholder="igual">
         </label>
       </div>
       <div class="form-rodape">
@@ -536,6 +564,9 @@ function criarFormServico(servico) {
   form.elements.nome.value = servico.nome;
   form.elements.duracao.value = servico.duracao_minutos;
   form.elements.preco.value = servico.preco ?? ''; // ?? = se for null, usa ''
+  form.elements.preco_medio.value = servico.preco_medio ?? '';
+  form.elements.preco_grande.value = servico.preco_grande ?? '';
+  form.elements.veiculo.value = servico.veiculo || 'carro';
   form.elements.ativo.checked = servico.ativo;
   atualizarResumoServico(cartao, servico);
 
@@ -606,11 +637,19 @@ async function excluirServico(cartao, servico) {
   salvarOrdem(); // fecha o "buraco" na numeração
 }
 
+// "R$ 25,00 / R$ 30,00 / R$ 40,00" quando tem preço por porte; senão, só o preço
+function resumoPrecos(servico) {
+  if (servico.preco_medio == null && servico.preco_grande == null) return formatarPreco(servico.preco);
+  const medio = servico.preco_medio ?? servico.preco;
+  const grande = servico.preco_grande ?? servico.preco;
+  return [servico.preco, medio, grande].map(formatarPreco).join(' / ');
+}
+
 // Atualiza a parte de cima do cartão (nome, "1 hora · R$ 40,00" e o selo)
 function atualizarResumoServico(cartao, servico) {
   cartao.querySelector('.sc-nome').textContent = servico.nome || 'Novo serviço';
   cartao.querySelector('.sc-detalhe').textContent =
-    `${formatarDuracao(servico.duracao_minutos)} · ${formatarPreco(servico.preco)}`;
+    `${formatarDuracao(servico.duracao_minutos)} · ${resumoPrecos(servico)}`;
 
   const selo = cartao.querySelector('.sc-selo');
   selo.textContent = servico.ativo ? 'No site' : 'Oculto';
@@ -631,6 +670,9 @@ async function salvarServico(cartao, servico) {
     nome: form.elements.nome.value.trim(),
     duracao_minutos: Number(form.elements.duracao.value),
     preco: form.elements.preco.value === '' ? null : Number(form.elements.preco.value),
+    preco_medio: form.elements.preco_medio.value === '' ? null : Number(form.elements.preco_medio.value),
+    preco_grande: form.elements.preco_grande.value === '' ? null : Number(form.elements.preco_grande.value),
+    veiculo: form.elements.veiculo.value,
     ordem: servico.ordem, // a posição agora muda pelas setas
     ativo: form.elements.ativo.checked,
   };
@@ -667,7 +709,7 @@ async function salvarServico(cartao, servico) {
 document.querySelector('#botao-novo-servico').addEventListener('click', () => {
   const lista = document.querySelector('#lista-editar-servicos');
   const proximaPosicao = lista.children.length + 1;
-  const cartao = criarFormServico({ nome: '', duracao_minutos: 30, preco: null, ordem: proximaPosicao, ativo: true });
+  const cartao = criarFormServico({ nome: '', duracao_minutos: 30, preco: null, preco_medio: null, preco_grande: null, veiculo: 'carro', ordem: proximaPosicao, ativo: true });
   cartao.open = true;
   lista.appendChild(cartao);
   atualizarPosicoes();
